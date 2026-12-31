@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+
+#include "rk3506.dtsi"
+
+/ {
+	model = "EasyEDA-RK3506B-GPT6.3";
+	compatible = "rockchip,rk3506b-boarda", "rockchip,rk3506";
+
+	aliases {
+		mmc0 = &mmc;
+	};
+
+	chosen {
+		stdout-path = "serial0:1500000n8";
+	};
+
+	/* U-Boot supplies the DRAM map and reserves the trusted firmware. */
+	vcc_3v3: regulator-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "VCC_3V3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	vcc_1v8: regulator-1v8 {
+		compatible = "regulator-fixed";
+		regulator-name = "VCC_1V8";
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <1800000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	vdd_cpu: regulator-cpu {
+		compatible = "regulator-fixed";
+		regulator-name = "VDD_CPU";
+		regulator-min-microvolt = <954000>;
+		regulator-max-microvolt = <954000>;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+};
+
+/* Reserve space for the 8 MiB atomic DMA pool. */
+&cma {
+	size = <0x01000000>;
+};
+
+&cpu0 {
+	cpu-supply = <&vdd_cpu>;
+};
+
+/* No programmable CPU regulator. Limit both PVTM sampling and normal OPPs. */
+&cpu0_opp_table {
+	rockchip,pvtm-freq = <1200000>;
+	rockchip,pvtm-volt = <954000>;
+	opp-1296000000 { status = "disabled"; };
+	opp-1416000000 { status = "disabled"; };
+	opp-1512000000 { status = "disabled"; };
+	opp-1608000000 { status = "disabled"; };
+};
+
+/* ID_SD / ID_SC share GPIO1_B1/B2 with SAI1. */
+&i2c0 {
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io24_i2c0_sda &rm_io25_i2c0_scl>;
+	status = "okay";
+};
+
+&i2c2 {
+	clock-frequency = <100000>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&rm_io0_i2c2_sda &rm_io1_i2c2_scl>;
+	status = "okay";
+};
+
+/* KLM8G1GETF-B041, four data lines. VCCQ and VCCIO are fixed at 3.3 V. */
+&mmc {
+	pinctrl-names = "default";
+	pinctrl-0 = <&sdmmc_clk_pins &sdmmc_cmd_pins &sdmmc_bus4_pins>;
+	bus-width = <4>;
+	max-frequency = <52000000>;
+	non-removable;
+	disable-wp;
+	no-sd;
+	no-sdio;
+	no-1-8-v;
+	cap-mmc-highspeed;
+	vmmc-supply = <&vcc_3v3>;
+	vqmmc-supply = <&vcc_3v3>;
+	status = "okay";
+};
+
+&rng {
+	status = "okay";
+};
+
+/* SW2 (BOOT_SEL) and SW3 (RECOVERY) remain available as ADC inputs. */
+&saradc {
+	vref-supply = <&vcc_1v8>;
+	status = "okay";
+};
+
+/* The expansion header exposes both selects. No fixed SPI slave. */
+&spi0 {
+	status = "okay";
+};
+
+&tsadc {
+	status = "okay";
+};
+
+/* J2 on GPIO0_C6/C7. Keep the debug console independent of the DMA engine. */
+&uart0 {
+	/delete-property/ dmas;
+	status = "okay";
+};
+
+&uart5 {
+	pinctrl-0 = <&uart5m1_xfer_pins>;
+	status = "okay";
+};
+
+&usb2phy {
+	status = "okay";
+};
+
+&u2phy_otg0 {
+	status = "okay";
+};
+
+&u2phy_otg1 {
+	status = "okay";
+};
+
+/* USB-C is a device port. There is no switch for sourcing VBUS. */
+&usb20_otg0 {
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+/* The BL-M8188FU3(VC) is powered directly via R508 on USB1. */
+&usb20_otg1 {
+	dr_mode = "host";
+	status = "okay";
+};

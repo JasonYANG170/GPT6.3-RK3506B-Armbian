@@ -1,0 +1,11 @@
+.work/
+build.log
+output/
+flash/
+RK3506B-BoardA-source.zip
+__pycache__/
+*.pyc
+*.img
+*.img.xz
+*.img.zst
+*.ext4

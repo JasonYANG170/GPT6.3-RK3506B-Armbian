@@ -1,0 +1,11 @@
+config:
+  name: rk3506b-boarda
+  kind: kernel
+  type: vendor
+  dts-directories:
+    - { source: dt, target: arch/arm/boot/dts }
+  auto-patch-dt-makefile:
+    - directory: arch/arm/boot/dts
+      config-var: CONFIG_ARCH_ROCKCHIP
+      incremental: true
+      add-only: true

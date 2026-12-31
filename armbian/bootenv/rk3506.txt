@@ -1,0 +1,4 @@
+verbosity=6
+earlycon=on
+extraargs=coherent_pool=8M
+bootlogo=false
